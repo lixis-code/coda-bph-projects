@@ -185,6 +185,15 @@ legend {
 .btn-generate:hover  { background: var(--accent-hover); }
 .btn-generate:active { transform: scale(0.98); }
 
+.error {
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    color: var(--weak);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--weak);
+    border-radius: var(--radius);
+}
+
 /* Mobile */
 @media (max-width: 420px) {
     fieldset { grid-template-columns: 1fr; }
