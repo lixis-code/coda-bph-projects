@@ -12,7 +12,7 @@ try{
         "lowifypassword"
     );
 } catch (PDOException $e){
-    handleError("impossible de se connecter a la base de donner");
+    handleError("Impossible de se connecter à la base de données");
 }
 
 $artists = [];
@@ -22,7 +22,7 @@ try{
         FROM artist
     SQL);
 } catch (PDOException $e) {
-    handleError("erreur lors de la recuperation des artistes");
+    handleError("Erreur lors de la récupération des artistes");
 }
 
 $artistList="";
@@ -31,14 +31,14 @@ foreach($artists as $artist){
 }
 
 $html = <<<HTML
-    <div class="container mt-2">
-        <h1>artistes</h1>
-        <ul>
-            $artirtsList
-        </ul>
+    <div>
+        <h1>Artistes</h1>
+        <div>
+            $artistList
+        </div>
     </div>
 HTML;
 
-echo new HTMLpage("Lowify - Artistes")
+echo new HTMLPage("Lowify - Artistes")
     ->addContent($html)
     ->render();
