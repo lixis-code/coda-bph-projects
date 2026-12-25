@@ -11,7 +11,7 @@ function renderArtistCard(array $artistData): string {
     return <<<HTML
         <div>
             <a href="artist.php?id=$id">
-                <img src="$cover" alt="cover"/>
+                <img src="$cover" alt="cover" loading="lazy"/>
                 <div>$name</div>
             </a>
         </div>
@@ -30,7 +30,7 @@ function renderSongCard(array $song): string {
     $note = (float) $song["note"];
     return <<<HTML
         <div>
-            <img src="$cover" alt="cover"/>
+            <img src="$cover" alt="cover" loading="lazy"/>
             <div>$name - $duration - note : $note</div>
         </div>
     HTML;
@@ -51,7 +51,7 @@ function renderAlbumCard(array $album): string {
     return <<<HTML
         <div>
             <a href="album.php?id=$id">
-                <img src="$cover" alt="cover"/>
+                <img src="$cover" alt="cover" loading="lazy"/>
                 <div>$name ($year)</div>
             </a>
         </div>
@@ -69,5 +69,40 @@ function renderAlbumSong(array $song): string {
     $note = (float) $song["note"];
     return <<<HTML
         <li>$name - $duration - note : $note</li>
+    HTML;
+}
+
+/**
+ * Génère la carte HTML d'un album trouvé par la recherche, avec le nom de son artiste
+ * @param array $album Les données de l'album (id, name, cover, release_date, artist_name)
+ * @return string Le code HTML de la carte
+ */
+function renderAlbumResult(array $album): string {
+    $albumCard = renderAlbumCard($album);
+    $artistName = htmlspecialchars($album["artist_name"]);
+    return <<<HTML
+        <div>
+            $albumCard
+            <div>Artiste : $artistName</div>
+        </div>
+    HTML;
+}
+
+/**
+ * Génère la carte HTML d'une chanson trouvée par la recherche
+ * @param array $song Les données de la chanson (name, duration, note, album_name, artist_name)
+ * @return string Le code HTML de la carte
+ */
+function renderSongResult(array $song): string {
+    $name = htmlspecialchars($song["name"]);
+    $duration = formatDuration((int) $song["duration"]);
+    $note = (float) $song["note"];
+    $albumName = htmlspecialchars($song["album_name"]);
+    $artistName = htmlspecialchars($song["artist_name"]);
+    return <<<HTML
+        <div>
+            <div>$name - $duration - note : $note</div>
+            <div>Album : $albumName - Artiste : $artistName</div>
+        </div>
     HTML;
 }

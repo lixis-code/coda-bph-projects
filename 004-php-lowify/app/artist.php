@@ -19,7 +19,7 @@ if (!isset($_GET["id"]) || !is_string($_GET["id"])) {
     handleError("L'identifiant de l'artiste est absent ou invalide");
 }
 
-$artistID= validateIntInput($_GET["id"]);
+$artistId= validateIntInput($_GET["id"]);
 
 $artists = [];
 try{
@@ -27,7 +27,7 @@ try{
         SELECT *
         FROM artist
         WHERE id=:id
-    SQL, ['id'=> $artistID]);
+    SQL, ['id'=> $artistId]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la récupération de l'artiste");
 }
@@ -47,7 +47,7 @@ try{
         WHERE song.artist_id = :id
         ORDER BY song.note DESC
         LIMIT 5
-        SQL, ['id' => $artistID]);
+        SQL, ['id' => $artistId]);
 } catch (PDOException $e) {
     handleError("Impossible de lire les titres de l'artiste");
 }
@@ -59,7 +59,7 @@ try {
         FROM album
         WHERE artist_id = :id
         ORDER BY release_date DESC
-        SQL, ['id' => $artistID]);
+        SQL, ['id' => $artistId]);
 } catch (PDOException $e) {
     handleError("Impossible de lire les albums de l'artiste");
 }

@@ -19,9 +19,9 @@ if (!isset($_GET["id"]) || !is_string($_GET["id"])) {
     handleError("L'identifiant de l'album est absent ou invalide");
 }
 
-$albumID = validateIntInput($_GET["id"]);
+$albumId = validateIntInput($_GET["id"]);
 
-if ($albumID === null) {
+if ($albumId === null) {
     handleError("L'identifiant de l'album est absent ou invalide");
 }
 
@@ -31,7 +31,7 @@ try{
         SELECT id, name, cover, release_date, artist_id
         FROM album
         WHERE id = :id
-    SQL, ['id' => $albumID]);
+    SQL, ['id' => $albumId]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la récupération de l'album");
 }
@@ -66,7 +66,7 @@ try{
         FROM song
         WHERE album_id = :id
         ORDER BY id ASC
-    SQL, ['id' => $albumID]);
+    SQL, ['id' => $albumId]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la récupération des titres de l'album");
 }
@@ -77,7 +77,7 @@ $albumYear = $album["release_date"]
     ? date("Y", strtotime($album["release_date"]))
     : "année inconnue";
 
-$artistID = (int) $artist["id"];
+$artistId = (int) $artist["id"];
 $artistName = htmlspecialchars($artist["name"]);
 
 $songList = "";
@@ -92,7 +92,7 @@ $html = <<<HTML
     <div>
         <h1>$albumName</h1>
         <img src="$albumCover" alt="cover"/>
-        <p>Artiste : <a href="artist.php?id=$artistID">$artistName</a></p>
+        <p>Artiste : <a href="artist.php?id=$artistId">$artistName</a></p>
         <p>Sortie : $albumYear</p>
         <h2>Titres</h2>
         <ol>

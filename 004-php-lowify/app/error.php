@@ -12,7 +12,7 @@ $html = <<<HTML
     <div>
         <h1>Erreur</h1>
         <p>$safeMessage</p>
-        <a href="artists.php">Retour à la liste des artistes</a>
+        <a href="index.php">Retour à l'accueil</a>
     </div>
 HTML;
 
