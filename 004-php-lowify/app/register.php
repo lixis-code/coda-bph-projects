@@ -18,11 +18,17 @@ $error=[];
 $email="";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // E-mail : validé par filter_var, sans htmlspecialchars (conseil du prof)
+    // $email garde la saisie pour l'affichage, $canonicalEmail sert à la vérification et à la base
     $email= is_string($_POST["email"] ?? null) ? $_POST["email"] : "";
+    $canonicalEmail= strtolower(trim($email));
+
+    // Mot de passe : jamais affiché, donc pas de htmlspecialchars (conseil du prof)
+    // Il est seulement haché ici, puis comparé avec password_verify à la connexion
     $password= is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
     $confirm= is_string($_POST["confirm"] ?? null) ? $_POST["confirm"] : "";
 
-    if(filter_var($email, FILTER_VALIDATE_EMAIL) === false){
+    if(filter_var($canonicalEmail, FILTER_VALIDATE_EMAIL) === false){
         $error[]="L'adresse email est invalide";
     } else {
         $userExists=[];
@@ -31,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 SELECT id
                 FROM user
                 WHERE email = :email
-            SQL, ['email'=> $email]);
+            SQL, ['email'=> $canonicalEmail]);
         } catch (PDOException $e){
             handleError("Erreur lors de la vérification de l'utilisateur");
         }
@@ -53,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $db->executeUpdate(<<<SQL
                 INSERT INTO user (email, password)
                 VALUES (:email, :password)
-            SQL, ['email'=> $email, 'password'=> $hashedPassword]);
+            SQL, ['email'=> $canonicalEmail, 'password'=> $hashedPassword]);
         } catch (PDOException $e){
             handleError("Erreur lors de la création de l'utilisateur");
         }
@@ -70,6 +76,7 @@ if ($errorList !== "") {
     $errorList = "<ul>\n$errorList</ul>\n";
 }
 
+// htmlspecialchars ne sert qu'à l'affichage de l'e-mail (faille XSS)
 $safeEmail = htmlspecialchars($email);
 
 $html = <<<HTML

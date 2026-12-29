@@ -14,10 +14,7 @@ function handleError(string $message){
  * @return int|null L'entier validé, ou null si la valeur n'est pas un entier
  */
 function validateIntInput(mixed $input): null|int {
-    // on nettoie l'input
     $sanitized = htmlspecialchars($input ?? "");
-
-    // on valide que c'est un entier
     $validatedInt = filter_var($sanitized, FILTER_VALIDATE_INT);
 
     // si la validation passe, on renvoie l'entier, sinon null
