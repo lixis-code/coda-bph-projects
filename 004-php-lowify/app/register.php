@@ -48,6 +48,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
     if($password === ""){
         $error[]="Le mot de passe est obligatoire";
+    } else {
+        $error= array_merge($error, validatePassword($password));
     }
     if($confirm === "" || $confirm !== $password){
         $error[]="Confirmation du mot de passe invalide";
@@ -76,7 +78,7 @@ if ($errorList !== "") {
     $errorList = "<ul>\n$errorList</ul>\n";
 }
 
-// htmlspecialchars ne sert qu'à l'affichage de l'e-mail (faille XSS)
+// htmlspecialchars ne sert qu'à l'affichage de l'e-mail
 $safeEmail = htmlspecialchars($email);
 
 $html = <<<HTML

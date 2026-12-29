@@ -1,5 +1,33 @@
 <?php
 /**
+ * Vérifie qu'un mot de passe respecte les règles de sécurité
+ * (12 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial)
+ * @param string $password Le mot de passe à vérifier
+ * @return array La liste des messages d'erreur, vide si le mot de passe est valide
+ */
+function validatePassword(string $password): array {
+    $errors = [];
+
+    if (iconv_strlen($password) < 12) {
+        $errors[] = "Le mot de passe doit contenir au moins 12 caractères.";
+    }
+    if (!preg_match('/[A-Z]/', $password)) {
+        $errors[] = "Le mot de passe doit contenir au moins une lettre majuscule.";
+    }
+    if (!preg_match('/[a-z]/', $password)) {
+        $errors[] = "Le mot de passe doit contenir au moins une lettre minuscule.";
+    }
+    if (!preg_match('/[0-9]/', $password)) {
+        $errors[] = "Le mot de passe doit contenir au moins un chiffre.";
+    }
+    if (!preg_match('/[\W_]/', $password)) {
+        $errors[] = "Le mot de passe doit contenir au moins un caractère spécial.";
+    }
+
+    return $errors;
+}
+
+/**
  * Affiche un message d'erreur et arrête le script
  * @param string $message Le message d'erreur à afficher
  */
