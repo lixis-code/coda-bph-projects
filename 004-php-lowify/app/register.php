@@ -1,7 +1,16 @@
 <?php
+session_start();
+
 require_once "inc/page.inc.php";
 require_once "inc/database.inc.php";
 require_once "inc/utils.inc.php";
+require_once "inc/components.inc.php";
+
+// si un utilisateur est déjà connecté, on le sort
+if (isset($_SESSION['user_id'])) {
+    header("Location: index.php");
+    exit;
+}
 
 $db=null;
 try{
@@ -18,12 +27,12 @@ $error=[];
 $email="";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // E-mail : validé par filter_var, sans htmlspecialchars (conseil du prof)
+    // Email : validé par filter_var, sans htmlspecialchars
     // $email garde la saisie pour l'affichage, $canonicalEmail sert à la vérification et à la base
     $email= is_string($_POST["email"] ?? null) ? $_POST["email"] : "";
     $canonicalEmail= strtolower(trim($email));
 
-    // Mot de passe : jamais affiché, donc pas de htmlspecialchars (conseil du prof)
+    // Mot de passe : jamais affiché, donc pas de htmlspecialchars
     // Il est seulement haché ici, puis comparé avec password_verify à la connexion
     $password= is_string($_POST["password"] ?? null) ? $_POST["password"] : "";
     $confirm= is_string($_POST["confirm"] ?? null) ? $_POST["confirm"] : "";
@@ -78,7 +87,7 @@ if ($errorList !== "") {
     $errorList = "<ul>\n$errorList</ul>\n";
 }
 
-// htmlspecialchars ne sert qu'à l'affichage de l'e-mail
+// ne sert qu'à l'affichage de l'email
 $safeEmail = htmlspecialchars($email);
 
 $html = <<<HTML
@@ -104,5 +113,6 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Inscription")
+    ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

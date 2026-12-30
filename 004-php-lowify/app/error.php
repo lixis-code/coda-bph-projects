@@ -1,5 +1,8 @@
 <?php
+session_start();
+
 require_once "inc/page.inc.php";
+require_once "inc/components.inc.php";
 
 $message = $_GET["message"] ?? "";
 if (!is_string($message) || trim($message) === "") {
@@ -17,5 +20,6 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Erreur")
+    ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

@@ -1,4 +1,6 @@
 <?php
+session_start();
+
 require_once "inc/page.inc.php";
 require_once "inc/database.inc.php";
 require_once "inc/utils.inc.php";
@@ -112,5 +114,6 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Recherche")
+    ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

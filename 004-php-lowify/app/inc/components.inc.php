@@ -106,3 +106,31 @@ function renderSongResult(array $song): string {
         </div>
     HTML;
 }
+
+/**
+ * Génère la barre de navigation, selon que le visiteur est connecté ou non
+ * (la page doit avoir démarré la session)
+ * @return string Le code HTML de la barre
+ */
+function renderNavbar(): string {
+    if (isset($_SESSION['user_id'])) {
+        $email = htmlspecialchars($_SESSION['user_email'] ?? "");
+        $navContent = <<<HTML
+            <span>$email</span>
+            <a href="logout.php">Se déconnecter</a>
+        HTML;
+    } else {
+        $navContent = <<<HTML
+            <a href="login.php">Se connecter</a>
+            <a href="register.php">S'inscrire</a>
+        HTML;
+    }
+
+    $html = <<<HTML
+        <nav>
+            $navContent
+        </nav>
+    HTML;
+
+    return $html;
+}
