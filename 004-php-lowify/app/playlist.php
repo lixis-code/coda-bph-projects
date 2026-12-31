@@ -64,7 +64,7 @@ $totalDuration = formatTotalDuration((int) $playlist["total_duration"]);
 
 $songList = "";
 foreach ($songs as $song) {
-    $songList .= renderPlaylistSong($song);
+    $songList .= renderPlaylistSong($song, $playlistId);
 }
 if ($songList === "") {
     $songList = "<li>Aucun titre</li>";
@@ -77,6 +77,10 @@ $html = <<<HTML
         <ol>
             $songList
         </ol>
+        <form action="delete_playlist.php" method="post">
+            <input type="hidden" name="playlist_id" value="$playlistId">
+            <button type="submit">Supprimer la playlist</button>
+        </form>
         <a href="playlists.php">Retour à mes playlists</a>
     </div>
 HTML;

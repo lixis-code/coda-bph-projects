@@ -20,7 +20,7 @@ function renderArtistCard(array $artistData): string {
 
 /**
  * Génère la carte HTML d'un titre
- * @param array $song Les données du titre (name, cover, duration, note)
+ * @param array $song Les données du titre (id, name, cover, duration, note)
  * @return string Le code HTML de la carte
  */
 function renderSongCard(array $song): string {
@@ -28,10 +28,12 @@ function renderSongCard(array $song): string {
     $cover = htmlspecialchars($song["cover"] ?? "");
     $duration = formatDuration((int) $song["duration"]);
     $note = (float) $song["note"];
+    $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
         <div>
             <img src="$cover" alt="cover" loading="lazy"/>
             <div>$name - $duration - note : $note</div>
+            $playlistLink
         </div>
     HTML;
 }
@@ -60,7 +62,7 @@ function renderAlbumCard(array $album): string {
 
 /**
  * Génère la ligne HTML d'un titre dans la liste d'un album
- * @param array $song Les données du titre (name, duration, note)
+ * @param array $song Les données du titre (id, name, duration, note)
  * @param string $likeButton Le code HTML du bouton de like, vide pour un visiteur non connecté
  * @return string Le code HTML de la ligne
  */
@@ -68,10 +70,12 @@ function renderAlbumSong(array $song, string $likeButton = ""): string {
     $name = htmlspecialchars($song["name"]);
     $duration = formatDuration((int) $song["duration"]);
     $note = (float) $song["note"];
+    $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
         <li>
             $name - $duration - note : $note
             $likeButton
+            $playlistLink
         </li>
     HTML;
 }
@@ -103,11 +107,13 @@ function renderLikedSong(array $song): string {
     $albumName = htmlspecialchars($song["album_name"]);
     $artistName = htmlspecialchars($song["artist_name"]);
     $likeButton = renderLikeButton((int) $song["id"], true);
+    $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
         <li>
             <div>$name - $duration</div>
             <div>Album : $albumName - Artiste : $artistName</div>
             $likeButton
+            $playlistLink
         </li>
     HTML;
 }
@@ -130,7 +136,7 @@ function renderAlbumResult(array $album): string {
 
 /**
  * Génère la carte HTML d'une chanson trouvée par la recherche
- * @param array $song Les données de la chanson (name, duration, note, album_name, artist_name)
+ * @param array $song Les données de la chanson (id, name, duration, note, album_name, artist_name)
  * @return string Le code HTML de la carte
  */
 function renderSongResult(array $song): string {
@@ -139,10 +145,12 @@ function renderSongResult(array $song): string {
     $note = (float) $song["note"];
     $albumName = htmlspecialchars($song["album_name"]);
     $artistName = htmlspecialchars($song["artist_name"]);
+    $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
         <div>
             <div>$name - $duration - note : $note</div>
             <div>Album : $albumName - Artiste : $artistName</div>
+            $playlistLink
         </div>
     HTML;
 }
@@ -157,6 +165,8 @@ function renderNavbar(): string {
         $email = htmlspecialchars($_SESSION['user_email'] ?? "");
         $navContent = <<<HTML
             <span>$email</span>
+            <a href="liked_songs.php">Titres likés</a>
+            <a href="playlists.php">Mes playlists</a>
             <a href="logout.php">Se déconnecter</a>
         HTML;
     } else {
@@ -168,6 +178,7 @@ function renderNavbar(): string {
 
     $html = <<<HTML
         <nav>
+            <a href="index.php">Accueil</a>
             $navContent
         </nav>
     HTML;
@@ -197,10 +208,12 @@ function renderPlaylist(array $playlist): string {
 
 /**
  * Génère la ligne HTML d'un titre dans une playlist
- * @param array $song Les données du titre (name, duration, note, artist_name)
+ * @param array $song Les données du titre (id, name, duration, note, artist_name)
+ * @param int $playlistId L'identifiant de la playlist affichée
  * @return string Le code HTML de la ligne
  */
-function renderPlaylistSong(array $song): string {
+function renderPlaylistSong(array $song, int $playlistId): string {
+    $songId = (int) $song["id"];
     $name = htmlspecialchars($song["name"]);
     $artistName = htmlspecialchars($song["artist_name"]);
     $duration = formatDuration((int) $song["duration"]);
@@ -208,6 +221,26 @@ function renderPlaylistSong(array $song): string {
     return <<<HTML
         <li>
             $name - $artistName - $duration - note : $note
+            <form action="remove_from_playlist.php" method="post">
+                <input type="hidden" name="playlist_id" value="$playlistId">
+                <input type="hidden" name="song_id" value="$songId">
+                <button type="submit">Retirer</button>
+            </form>
         </li>
     HTML;
+}
+
+/**
+ * Génère le lien pour ajouter une chanson à une playlist (la page doit avoir démarré la session)
+ * @param int $songId L'identifiant de la chanson
+ * @return string Le code HTML du lien, vide pour un visiteur non connecté
+ */
+function renderAddToPlaylistLink(int $songId): string {
+    if (!isset($_SESSION['user_id'])) {
+        return "";
+    } else {
+        return <<<HTML
+            <a href="add_to_playlist.php?id=$songId">Ajouter à une playlist</a>
+        HTML;
+    }
 }
