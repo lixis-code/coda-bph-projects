@@ -43,7 +43,7 @@ try{
     handleError("Erreur lors de la récupération des dernières sorties");
 }
 
-// les 5 albums les mieux notés : la sous-requête calcule la note moyenne de chaque album
+// les 5 albums les mieux notés + calcule de la note moyenne de chaque album
 $topAlbums = [];
 try{
     $topAlbums=$db->executeQuery(<<<SQL

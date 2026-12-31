@@ -25,17 +25,17 @@ if (!is_string($query) || trim($query) === "") {
 }
 $query = trim($query);
 
-// % et _ sont des jokers pour LIKE : on les neutralise pour chercher le texte exact
-$searchPattern = "%" . addcslashes($query, "%_\\") . "%";
+$searchPattern = "%" . $query . "%";
 
 $artists = [];
 try{
     $artists=$db->executeQuery(<<<SQL
         SELECT id, name, cover
         FROM artist
-        WHERE name LIKE :search
+        WHERE MATCH(name) AGAINST(:search IN NATURAL LANGUAGE MODE)
+            OR name LIKE :like
         ORDER BY name
-    SQL, ['search' => $searchPattern]);
+    SQL, ['search' => $query, 'like' => $searchPattern]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la recherche des artistes");
 }
@@ -46,9 +46,10 @@ try{
         SELECT album.id, album.name, album.cover, album.release_date, artist.name AS artist_name
         FROM album
         INNER JOIN artist ON artist.id = album.artist_id
-        WHERE album.name LIKE :search
+        WHERE MATCH(album.name) AGAINST(:search IN NATURAL LANGUAGE MODE)
+            OR album.name LIKE :like
         ORDER BY album.name
-    SQL, ['search' => $searchPattern]);
+    SQL, ['search' => $query, 'like' => $searchPattern]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la recherche des albums");
 }
@@ -60,9 +61,10 @@ try{
         FROM song
         INNER JOIN album ON album.id = song.album_id
         INNER JOIN artist ON artist.id = song.artist_id
-        WHERE song.name LIKE :search
+        WHERE MATCH(song.name) AGAINST(:search IN NATURAL LANGUAGE MODE)
+            OR song.name LIKE :like
         ORDER BY song.name
-    SQL, ['search' => $searchPattern]);
+    SQL, ['search' => $query, 'like' => $searchPattern]);
 } catch (PDOException $e) {
     handleError("Erreur lors de la recherche des chansons");
 }
@@ -91,7 +93,6 @@ if ($songList === "") {
     $songList = "<p>Aucune chanson trouvée</p>";
 }
 
-// la recherche vient de l'URL : on l'échappe avant de l'afficher (faille XSS)
 $safeQuery = htmlspecialchars($query);
 
 $html = <<<HTML

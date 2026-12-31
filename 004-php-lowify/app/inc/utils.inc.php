@@ -91,7 +91,7 @@ function formatTotalDuration(int $seconde): string {
 }
 
 /**
- * Vérifie que l'utilisateur est connecté : redirige vers login.php sinon
+ * Vérifie que l'utilisateur est connecté (redirige vers login.php sinon)
  */
 function requireLogin(): void {
     if (!isset($_SESSION['user_id'])) {
@@ -104,16 +104,7 @@ function requireLogin(): void {
  * Redirige vers la page d'où vient le formulaire (vers index.php si elle est inconnue)
  */
 function redirectBack(): void {
-    $referer = $_SERVER['HTTP_REFERER'] ?? "";
-    $refererHost = parse_url($referer, PHP_URL_HOST);
-    $currentHost = parse_url("http://" . ($_SERVER['HTTP_HOST'] ?? ""), PHP_URL_HOST);
-
-    // on ne revient que sur une page de notre propre site
-    if (!is_string($refererHost) || $refererHost !== $currentHost) {
-        $referer = "index.php";
-    }
-
-    header("Location: " . $referer);
+    header("Location: " . ($_SERVER['HTTP_REFERER'] ?? "index.php"));
     exit;
 }
 
