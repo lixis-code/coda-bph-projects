@@ -86,30 +86,31 @@ if ($topList === "") {
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Lowify</h1>
-        <form action="search.php" method="get">
+        <form action="search.php" method="get" class="inline-form">
             <label for="query">Rechercher</label>
             <input type="search" id="query" name="query" placeholder="Artiste, album ou chanson" required>
             <button type="submit">Rechercher</button>
         </form>
         <a href="artists.php">Voir tous les artistes</a>
         <h2>Top trending</h2>
-        <div>
+        <div class="card-grid">
             $trendingList
         </div>
         <h2>Top sorties</h2>
-        <div>
+        <div class="card-grid">
             $latestList
         </div>
         <h2>Top albums</h2>
-        <div>
+        <div class="card-grid">
             $topList
         </div>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - Accueil")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

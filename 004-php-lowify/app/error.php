@@ -12,7 +12,7 @@ if (!is_string($message) || trim($message) === "") {
 $safeMessage = htmlspecialchars($message);
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Erreur</h1>
         <p>$safeMessage</p>
         <a href="index.php">Retour à l'accueil</a>
@@ -20,6 +20,7 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Erreur")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

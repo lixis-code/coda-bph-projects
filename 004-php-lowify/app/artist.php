@@ -88,19 +88,26 @@ if ($albumList === "") {
 }
 
 $html = <<<HTML
-    <div>
-        <h1>$name</h1>
-        <img src="$cover" alt="cover"/>
-        <p>$listeners auditeurs mensuels</p>
-        <p>$biography</p>
+    <div class="page">
+        <div class="hero hero-artist">
+            <h1>$name</h1>
+            <img src="$cover" alt="cover"/>
+            <p>$listeners auditeurs mensuels</p>
+            <p>$biography</p>
+        </div>
         <h2>Top titres</h2>
-        $songList
+        <div class="song-list">
+            $songList
+        </div>
         <h2>Albums</h2>
-        $albumList
+        <div class="card-grid">
+            $albumList
+        </div>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - " . $artist["name"])
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

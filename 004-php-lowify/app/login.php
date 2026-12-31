@@ -6,7 +6,7 @@ require_once "inc/database.inc.php";
 require_once "inc/utils.inc.php";
 require_once "inc/components.inc.php";
 
-// si un utilisateur est déjà connecté, on le sort
+// si un utilisateur est déjà connecté, on le redirige vers index.php
 if (isset($_SESSION['user_id'])) {
     header("Location: index.php");
     exit;
@@ -57,23 +57,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // message après une inscription réussie
 $successMessage = "";
 if (($_GET["registered"] ?? "") === "1") {
-    $successMessage = "<p>Votre compte a été créé, vous pouvez vous connecter</p>\n";
+    $successMessage = "<p class=\"success-message\">Votre compte a été créé, vous pouvez vous connecter</p>\n";
 }
 
 $errorMessage = "";
 if ($error !== "") {
-    $errorMessage = "<p>" . htmlspecialchars($error) . "</p>\n";
+    $errorMessage = "<p class=\"error-message\">" . htmlspecialchars($error) . "</p>\n";
 }
 
 // ne sert qu'à l'affichage de l'email
 $safeEmail = htmlspecialchars($email);
 
 $html = <<<HTML
-    <div>
+    <div class="page page-form">
         <h1>Se connecter</h1>
         $successMessage
         $errorMessage
-        <form action="login.php" method="post">
+        <form action="login.php" method="post" class="form">
             <div>
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="$safeEmail" autocomplete="email" required>
@@ -88,6 +88,7 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Connexion")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

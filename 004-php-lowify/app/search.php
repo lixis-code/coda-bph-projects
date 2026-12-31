@@ -95,25 +95,26 @@ if ($songList === "") {
 $safeQuery = htmlspecialchars($query);
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Résultats pour « $safeQuery »</h1>
         <a href="index.php">Retour à l'accueil</a>
         <h2>Artistes</h2>
-        <div>
+        <div class="card-grid">
             $artistList
         </div>
         <h2>Albums</h2>
-        <div>
+        <div class="card-grid">
             $albumList
         </div>
         <h2>Chansons</h2>
-        <div>
+        <div class="song-list">
             $songList
         </div>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - Recherche")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

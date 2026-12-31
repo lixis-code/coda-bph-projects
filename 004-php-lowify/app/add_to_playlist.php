@@ -94,7 +94,7 @@ if ($playlistOptions === "") {
     HTML;
 } else {
     $content = <<<HTML
-        <form action="add_to_playlist.php" method="post">
+        <form action="add_to_playlist.php" method="post" class="form">
             <input type="hidden" name="song_id" value="$songId">
             <label for="playlist_id">Playlist</label>
             <select id="playlist_id" name="playlist_id" required>
@@ -106,7 +106,7 @@ if ($playlistOptions === "") {
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page page-form">
         <h1>Ajouter à une playlist</h1>
         <p>Chanson : $songName</p>
         $content
@@ -114,6 +114,7 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Ajouter à une playlist")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

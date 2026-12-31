@@ -71,21 +71,22 @@ if ($songList === "") {
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>$playlistName</h1>
         <p>$songCount $songLabel - $totalDuration</p>
-        <ol>
+        <ol class="song-list">
             $songList
         </ol>
         <form action="delete_playlist.php" method="post">
             <input type="hidden" name="playlist_id" value="$playlistId">
-            <button type="submit">Supprimer la playlist</button>
+            <button type="submit" class="btn-danger">Supprimer la playlist</button>
         </form>
         <a href="playlists.php">Retour à mes playlists</a>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - " . $playlist["name"])
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

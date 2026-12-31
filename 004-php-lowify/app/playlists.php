@@ -45,13 +45,13 @@ if ($playlistList === "") {
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Mes playlists</h1>
-        <ul>
+        <ul class="playlist-list">
             $playlistList
         </ul>
         <h2>Nouvelle playlist</h2>
-        <form action="create_playlist.php" method="post">
+        <form action="create_playlist.php" method="post" class="inline-form">
             <label for="name">Nom</label>
             <input type="text" id="name" name="name" maxlength="255" required>
             <button type="submit">Créer</button>
@@ -60,6 +60,7 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Mes playlists")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

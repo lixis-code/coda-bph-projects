@@ -80,13 +80,13 @@ function formatDuration(int $seconde): string{
 
 /**
  * Formate une durée en heures, minutes et secondes (hh:mm:ss)
- * @param int $seconds La durée en secondes
+ * @param int $seconde La durée en secondes
  * @return string La durée formatée, par exemple 01:02:05
  */
-function formatTotalDuration(int $seconds): string {
-    $hours = intdiv($seconds, 3600);
-    $minutes = intdiv($seconds % 3600, 60);
-    $rest = $seconds % 60;
+function formatTotalDuration(int $seconde): string {
+    $hours = intdiv($seconde, 3600);
+    $minutes = intdiv($seconde % 3600, 60);
+    $rest = $seconde % 60;
     return sprintf('%02d:%02d:%02d', $hours, $minutes, $rest);
 }
 

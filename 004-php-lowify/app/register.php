@@ -84,17 +84,17 @@ foreach ($error as $message) {
     $errorList .= "<li>" . htmlspecialchars($message) . "</li>\n";
 }
 if ($errorList !== "") {
-    $errorList = "<ul>\n$errorList</ul>\n";
+    $errorList = "<ul class=\"error-list\">\n$errorList</ul>\n";
 }
 
 // ne sert qu'à l'affichage de l'email
 $safeEmail = htmlspecialchars($email);
 
 $html = <<<HTML
-    <div>
+    <div class="page page-form">
         <h1>Créer un compte</h1>
         $errorList
-        <form action="register.php" method="post">
+        <form action="register.php" method="post" class="form">
             <div>
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="$safeEmail" autocomplete="email" required>
@@ -113,6 +113,7 @@ $html = <<<HTML
 HTML;
 
 echo new HTMLPage("Lowify - Inscription")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();
