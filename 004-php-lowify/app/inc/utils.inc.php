@@ -79,6 +79,18 @@ function formatDuration(int $seconde): string{
 }
 
 /**
+ * Formate une durée en heures, minutes et secondes (hh:mm:ss)
+ * @param int $seconds La durée en secondes
+ * @return string La durée formatée, par exemple 01:02:05
+ */
+function formatTotalDuration(int $seconds): string {
+    $hours = intdiv($seconds, 3600);
+    $minutes = intdiv($seconds % 3600, 60);
+    $rest = $seconds % 60;
+    return sprintf('%02d:%02d:%02d', $hours, $minutes, $rest);
+}
+
+/**
  * Vérifie que l'utilisateur est connecté : redirige vers login.php sinon
  */
 function requireLogin(): void {
@@ -134,4 +146,36 @@ function getValidSongId(DatabaseManager $db, mixed $input): int {
     }
 
     return $songId;
+}
+
+/**
+ * Vérifie l'identifiant d'une playlist reçu d'un formulaire ou de l'URL
+ * Redirige vers error.php si l'identifiant est invalide, si la playlist n'existe pas
+ * ou si elle n'appartient pas à l'utilisateur connecté
+ * @param DatabaseManager $db La connexion à la base de données
+ * @param mixed $input L'identifiant reçu
+ * @return int L'identifiant d'une playlist de l'utilisateur connecté
+ */
+function getValidPlaylistId(DatabaseManager $db, mixed $input): int {
+    $playlistId = is_string($input) ? validateIntInput($input) : null;
+    if ($playlistId === null) {
+        handleError("Playlist non trouvée");
+    }
+
+    $playlists = [];
+    try{
+        $playlists=$db->executeQuery(<<<SQL
+            SELECT id
+            FROM playlist
+            WHERE id = :id AND user_id = :userId
+        SQL, ['id' => $playlistId, 'userId' => $_SESSION['user_id']]);
+    } catch (PDOException $e) {
+        handleError("Erreur lors de la recherche de la playlist");
+    }
+
+    if (count($playlists) !== 1) {
+        handleError("Playlist non trouvée");
+    }
+
+    return $playlistId;
 }

@@ -174,3 +174,40 @@ function renderNavbar(): string {
 
     return $html;
 }
+
+/**
+ * Génère la ligne HTML d'une playlist, avec un lien vers sa page
+ * @param array $playlist Les données de la playlist (id, name, song_count, total_duration)
+ * @return string Le code HTML de la ligne
+ */
+function renderPlaylist(array $playlist): string {
+    $id = (int) $playlist["id"];
+    $name = htmlspecialchars($playlist["name"]);
+    $songCount = (int) $playlist["song_count"];
+    $songLabel = $songCount > 1 ? "chansons" : "chanson";
+    // si la durée vaut NULL (playlist vide), on la transforme en 0
+    $totalDuration = formatTotalDuration((int) $playlist["total_duration"]);
+    return <<<HTML
+        <li>
+            <a href="playlist.php?id=$id">$name</a>
+            - $songCount $songLabel - $totalDuration
+        </li>
+    HTML;
+}
+
+/**
+ * Génère la ligne HTML d'un titre dans une playlist
+ * @param array $song Les données du titre (name, duration, note, artist_name)
+ * @return string Le code HTML de la ligne
+ */
+function renderPlaylistSong(array $song): string {
+    $name = htmlspecialchars($song["name"]);
+    $artistName = htmlspecialchars($song["artist_name"]);
+    $duration = formatDuration((int) $song["duration"]);
+    $note = (float) $song["note"];
+    return <<<HTML
+        <li>
+            $name - $artistName - $duration - note : $note
+        </li>
+    HTML;
+}
