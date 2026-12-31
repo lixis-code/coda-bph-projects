@@ -9,19 +9,19 @@ function validatePassword(string $password): array {
     $errors = [];
 
     if (iconv_strlen($password) < 12) {
-        $errors[] = "Le mot de passe doit contenir au moins 12 caractères.";
+        $errors[] = "Le mot de passe doit contenir au moins 12 caractères";
     }
     if (!preg_match('/[A-Z]/', $password)) {
-        $errors[] = "Le mot de passe doit contenir au moins une lettre majuscule.";
+        $errors[] = "Le mot de passe doit contenir au moins une lettre majuscule";
     }
     if (!preg_match('/[a-z]/', $password)) {
-        $errors[] = "Le mot de passe doit contenir au moins une lettre minuscule.";
+        $errors[] = "Le mot de passe doit contenir au moins une lettre minuscule";
     }
     if (!preg_match('/[0-9]/', $password)) {
-        $errors[] = "Le mot de passe doit contenir au moins un chiffre.";
+        $errors[] = "Le mot de passe doit contenir au moins un chiffre";
     }
     if (!preg_match('/[\W_]/', $password)) {
-        $errors[] = "Le mot de passe doit contenir au moins un caractère spécial.";
+        $errors[] = "Le mot de passe doit contenir au moins un caractère spécial";
     }
 
     return $errors;
@@ -76,4 +76,62 @@ function formatDuration(int $seconde): string{
     $minute=intdiv($seconde,60);
     $rest=$seconde%60;
     return sprintf('%02d:%02d', $minute, $rest);
+}
+
+/**
+ * Vérifie que l'utilisateur est connecté : redirige vers login.php sinon
+ */
+function requireLogin(): void {
+    if (!isset($_SESSION['user_id'])) {
+        header("Location: login.php");
+        exit;
+    }
+}
+
+/**
+ * Redirige vers la page d'où vient le formulaire (vers index.php si elle est inconnue)
+ */
+function redirectBack(): void {
+    $referer = $_SERVER['HTTP_REFERER'] ?? "";
+    $refererHost = parse_url($referer, PHP_URL_HOST);
+    $currentHost = parse_url("http://" . ($_SERVER['HTTP_HOST'] ?? ""), PHP_URL_HOST);
+
+    // on ne revient que sur une page de notre propre site
+    if (!is_string($refererHost) || $refererHost !== $currentHost) {
+        $referer = "index.php";
+    }
+
+    header("Location: " . $referer);
+    exit;
+}
+
+/**
+ * Vérifie l'identifiant d'une chanson reçu d'un formulaire ou de l'URL
+ * Redirige vers error.php si l'identifiant est invalide ou si la chanson n'existe pas
+ * @param DatabaseManager $db La connexion à la base de données
+ * @param mixed $input L'identifiant reçu
+ * @return int L'identifiant d'une chanson qui existe
+ */
+function getValidSongId(DatabaseManager $db, mixed $input): int {
+    $songId = is_string($input) ? validateIntInput($input) : null;
+    if ($songId === null) {
+        handleError("Chanson non trouvée");
+    }
+
+    $songs = [];
+    try{
+        $songs=$db->executeQuery(<<<SQL
+            SELECT id
+            FROM song
+            WHERE id = :id
+        SQL, ['id' => $songId]);
+    } catch (PDOException $e) {
+        handleError("Erreur lors de la recherche de la chanson");
+    }
+
+    if (count($songs) !== 1) {
+        handleError("Chanson non trouvée");
+    }
+
+    return $songId;
 }

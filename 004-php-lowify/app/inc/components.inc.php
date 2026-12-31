@@ -61,14 +61,54 @@ function renderAlbumCard(array $album): string {
 /**
  * Génère la ligne HTML d'un titre dans la liste d'un album
  * @param array $song Les données du titre (name, duration, note)
+ * @param string $likeButton Le code HTML du bouton de like, vide pour un visiteur non connecté
  * @return string Le code HTML de la ligne
  */
-function renderAlbumSong(array $song): string {
+function renderAlbumSong(array $song, string $likeButton = ""): string {
     $name = htmlspecialchars($song["name"]);
     $duration = formatDuration((int) $song["duration"]);
     $note = (float) $song["note"];
     return <<<HTML
-        <li>$name - $duration - note : $note</li>
+        <li>
+            $name - $duration - note : $note
+            $likeButton
+        </li>
+    HTML;
+}
+
+/**
+ * Génère le formulaire du bouton qui ajoute ou retire un like
+ * @param int $songId L'identifiant de la chanson
+ * @param bool $isLiked Indique si l'utilisateur like déjà la chanson
+ * @return string Le code HTML du formulaire
+ */
+function renderLikeButton(int $songId, bool $isLiked): string {
+    $label = $isLiked ? "Ne plus liker" : "Liker";
+    return <<<HTML
+        <form action="like_song.php" method="post">
+            <input type="hidden" name="song_id" value="$songId">
+            <button type="submit">$label</button>
+        </form>
+    HTML;
+}
+
+/**
+ * Génère la ligne HTML d'un titre liké, avec le bouton pour retirer le like
+ * @param array $song Les données du titre (id, name, duration, album_name, artist_name)
+ * @return string Le code HTML de la ligne
+ */
+function renderLikedSong(array $song): string {
+    $name = htmlspecialchars($song["name"]);
+    $duration = formatDuration((int) $song["duration"]);
+    $albumName = htmlspecialchars($song["album_name"]);
+    $artistName = htmlspecialchars($song["artist_name"]);
+    $likeButton = renderLikeButton((int) $song["id"], true);
+    return <<<HTML
+        <li>
+            <div>$name - $duration</div>
+            <div>Album : $albumName - Artiste : $artistName</div>
+            $likeButton
+        </li>
     HTML;
 }
 

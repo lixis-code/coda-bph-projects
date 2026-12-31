@@ -73,6 +73,22 @@ try{
     handleError("Erreur lors de la récupération des titres de l'album");
 }
 
+// identifiants des chansons likées, seulement pour un utilisateur connecté
+$isLoggedIn = isset($_SESSION['user_id']);
+$likedSongIds = [];
+if ($isLoggedIn) {
+    try{
+        $likes=$db->executeQuery(<<<SQL
+            SELECT song_id
+            FROM song_like
+            WHERE user_id = :userId
+        SQL, ['userId' => $_SESSION['user_id']]);
+        $likedSongIds = array_column($likes, "song_id");
+    } catch (PDOException $e) {
+        handleError("Erreur lors de la récupération des likes");
+    }
+}
+
 $albumName = htmlspecialchars($album["name"]);
 $albumCover = htmlspecialchars($album["cover"] ?? "");
 $albumYear = $album["release_date"]
@@ -84,7 +100,10 @@ $artistName = htmlspecialchars($artist["name"]);
 
 $songList = "";
 foreach ($songs as $song) {
-    $songList .= renderAlbumSong($song);
+    $likeButton = $isLoggedIn
+        ? renderLikeButton((int) $song["id"], in_array($song["id"], $likedSongIds))
+        : "";
+    $songList .= renderAlbumSong($song, $likeButton);
 }
 if ($songList === "") {
     $songList = "<li>Aucun titre</li>";
