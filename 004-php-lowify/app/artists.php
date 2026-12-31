@@ -33,15 +33,16 @@ foreach($artists as $artist){
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Artistes</h1>
-        <div>
+        <div class="card-grid">
             $artistList
         </div>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - Artistes")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

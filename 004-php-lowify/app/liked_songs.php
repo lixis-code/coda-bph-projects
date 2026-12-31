@@ -43,15 +43,16 @@ if ($songList === "") {
 }
 
 $html = <<<HTML
-    <div>
+    <div class="page">
         <h1>Titres likés</h1>
-        <ul>
+        <ul class="song-list">
             $songList
         </ul>
     </div>
 HTML;
 
 echo new HTMLPage("Lowify - Titres likés")
+    ->addStylesheet("css/style.css")
     ->addContent(renderNavbar())
     ->addContent($html)
     ->render();

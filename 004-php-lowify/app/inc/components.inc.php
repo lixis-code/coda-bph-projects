@@ -9,10 +9,10 @@ function renderArtistCard(array $artistData): string {
     $name = htmlspecialchars($artistData["name"]);
     $cover = htmlspecialchars($artistData["cover"] ?? "");
     return <<<HTML
-        <div>
+        <div class="card card-artist">
             <a href="artist.php?id=$id">
                 <img src="$cover" alt="cover" loading="lazy"/>
-                <div>$name</div>
+                <div class="card-title">$name</div>
             </a>
         </div>
     HTML;
@@ -30,9 +30,12 @@ function renderSongCard(array $song): string {
     $note = (float) $song["note"];
     $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
-        <div>
+        <div class="song-row">
             <img src="$cover" alt="cover" loading="lazy"/>
-            <div>$name - $duration - note : $note</div>
+            <div class="song-text">
+                <div class="song-name">$name</div>
+                <div class="song-info">$duration - note : $note</div>
+            </div>
             $playlistLink
         </div>
     HTML;
@@ -51,10 +54,10 @@ function renderAlbumCard(array $album): string {
         ? date("Y", strtotime($album["release_date"]))
         : "année inconnue";
     return <<<HTML
-        <div>
+        <div class="card">
             <a href="album.php?id=$id">
                 <img src="$cover" alt="cover" loading="lazy"/>
-                <div>$name ($year)</div>
+                <div class="card-title">$name ($year)</div>
             </a>
         </div>
     HTML;
@@ -72,8 +75,11 @@ function renderAlbumSong(array $song, string $likeButton = ""): string {
     $note = (float) $song["note"];
     $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
-        <li>
-            $name - $duration - note : $note
+        <li class="song-row">
+            <div class="song-text">
+                <div class="song-name">$name</div>
+                <div class="song-info">$duration - note : $note</div>
+            </div>
             $likeButton
             $playlistLink
         </li>
@@ -91,7 +97,7 @@ function renderLikeButton(int $songId, bool $isLiked): string {
     return <<<HTML
         <form action="like_song.php" method="post">
             <input type="hidden" name="song_id" value="$songId">
-            <button type="submit">$label</button>
+            <button type="submit" class="btn-secondary">$label</button>
         </form>
     HTML;
 }
@@ -109,9 +115,11 @@ function renderLikedSong(array $song): string {
     $likeButton = renderLikeButton((int) $song["id"], true);
     $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
-        <li>
-            <div>$name - $duration</div>
-            <div>Album : $albumName - Artiste : $artistName</div>
+        <li class="song-row">
+            <div class="song-text">
+                <div class="song-name">$name - $duration</div>
+                <div class="song-info">Album : $albumName - Artiste : $artistName</div>
+            </div>
             $likeButton
             $playlistLink
         </li>
@@ -127,9 +135,9 @@ function renderAlbumResult(array $album): string {
     $albumCard = renderAlbumCard($album);
     $artistName = htmlspecialchars($album["artist_name"]);
     return <<<HTML
-        <div>
+        <div class="card">
             $albumCard
-            <div>Artiste : $artistName</div>
+            <div class="card-subtitle">Artiste : $artistName</div>
         </div>
     HTML;
 }
@@ -147,9 +155,11 @@ function renderSongResult(array $song): string {
     $artistName = htmlspecialchars($song["artist_name"]);
     $playlistLink = renderAddToPlaylistLink((int) $song["id"]);
     return <<<HTML
-        <div>
-            <div>$name - $duration - note : $note</div>
-            <div>Album : $albumName - Artiste : $artistName</div>
+        <div class="song-row">
+            <div class="song-text">
+                <div class="song-name">$name - $duration - note : $note</div>
+                <div class="song-info">Album : $albumName - Artiste : $artistName</div>
+            </div>
             $playlistLink
         </div>
     HTML;
@@ -164,7 +174,7 @@ function renderNavbar(): string {
     if (isset($_SESSION['user_id'])) {
         $email = htmlspecialchars($_SESSION['user_email'] ?? "");
         $navContent = <<<HTML
-            <span>$email</span>
+            <span class="nav-user">$email</span>
             <a href="liked_songs.php">Titres likés</a>
             <a href="playlists.php">Mes playlists</a>
             <a href="logout.php">Se déconnecter</a>
@@ -177,8 +187,8 @@ function renderNavbar(): string {
     }
 
     $html = <<<HTML
-        <nav>
-            <a href="index.php">Accueil</a>
+        <nav class="navbar">
+            <a href="index.php" class="nav-home">Accueil</a>
             $navContent
         </nav>
     HTML;
@@ -219,12 +229,15 @@ function renderPlaylistSong(array $song, int $playlistId): string {
     $duration = formatDuration((int) $song["duration"]);
     $note = (float) $song["note"];
     return <<<HTML
-        <li>
-            $name - $artistName - $duration - note : $note
+        <li class="song-row">
+            <div class="song-text">
+                <div class="song-name">$name</div>
+                <div class="song-info">$artistName - $duration - note : $note</div>
+            </div>
             <form action="remove_from_playlist.php" method="post">
                 <input type="hidden" name="playlist_id" value="$playlistId">
                 <input type="hidden" name="song_id" value="$songId">
-                <button type="submit">Retirer</button>
+                <button type="submit" class="btn-secondary">Retirer</button>
             </form>
         </li>
     HTML;
@@ -240,7 +253,7 @@ function renderAddToPlaylistLink(int $songId): string {
         return "";
     } else {
         return <<<HTML
-            <a href="add_to_playlist.php?id=$songId">Ajouter à une playlist</a>
+            <a href="add_to_playlist.php?id=$songId" class="playlist-link">Ajouter à une playlist</a>
         HTML;
     }
 }
